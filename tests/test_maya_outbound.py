@@ -172,6 +172,63 @@ def test_bulk_import_mixed_report(store, business):
     assert len(queued) == 1 and queued[0]["phone"] == "9999999901"
 
 
+# ---------------------------------------------------------------- engine: import dedupe
+def test_import_twice_second_all_duplicate(store, business):
+    engine = CampaignEngine(store, business)
+    batch = [
+        lead(name="First", phone="9999999901"),
+        lead(name="Second", phone="9999999902"),
+        lead(name="Third", phone="9999999905"),
+    ]
+    first = engine.import_leads(batch)
+    assert len(first["accepted"]) == 3 and first["rejected"] == []
+    second = engine.import_leads(batch)
+    assert second["accepted"] == []
+    assert [r["reason"] for r in second["rejected"]] == ["duplicate"] * 3
+    assert len(store.leads()) == 3
+
+
+def test_import_mixed_new_and_existing(store, business):
+    engine = CampaignEngine(store, business)
+    engine.import_leads([lead(name="Existing", phone="9999999901")])
+    report = engine.import_leads([
+        lead(name="Brand New", phone="9999999902"),
+        lead(name="Again", phone="+91 99999 99901"),  # same number, reformatted
+    ])
+    assert len(report["accepted"]) == 1
+    assert report["accepted"][0]["phone"] == "9999999902"
+    assert len(report["rejected"]) == 1
+    assert report["rejected"][0]["reason"] == "duplicate"
+    assert len(store.leads()) == 2
+
+
+def test_import_duplicates_within_one_file(store, business):
+    engine = CampaignEngine(store, business)
+    report = engine.import_leads([
+        lead(name="Original", phone="9999999901"),
+        lead(name="Copy", phone="099999 99901"),  # same number, reformatted
+        lead(name="Other", phone="9999999902"),
+    ])
+    assert len(report["accepted"]) == 2
+    assert len(report["rejected"]) == 1
+    assert report["rejected"][0]["reason"] == "duplicate"
+    assert report["rejected"][0]["lead"]["name"] == "Copy"
+    assert len(store.leads()) == 2
+
+
+def test_import_duplicate_of_completed_lead_rejected(store, business):
+    # Dedupe applies to leads in ANY status, including done — re-importing
+    # after a campaign run must not re-queue a completed lead.
+    engine = CampaignEngine(store, business)
+    engine.import_leads([lead(name="Done Already")])
+    engine.run()
+    assert store.leads()[0]["status"] == "done"
+    report = engine.import_leads([lead(name="Done Already")])
+    assert report["accepted"] == []
+    assert report["rejected"][0]["reason"] == "duplicate"
+    assert store.queued_leads() == []
+
+
 # ---------------------------------------------------------------- engine: retry policy
 def test_no_answer_retried_once_only(store, business):
     engine = CampaignEngine(store, business, CampaignConfig(max_attempts=2, retry_gap_seconds=60))

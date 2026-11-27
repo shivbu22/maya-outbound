@@ -12,6 +12,7 @@ from .phones import normalize_phone
 REASON_MISSING_CONSENT = "missing_consent"
 REASON_INVALID_PHONE = "invalid_phone"
 REASON_DO_NOT_CALL = "do_not_call"
+REASON_DUPLICATE = "duplicate"
 
 
 def evaluate_lead(lead: dict, dnc_numbers=()):

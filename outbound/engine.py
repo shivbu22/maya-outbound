@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from .brain import ScriptedBrain, SimulatedCustomer
-from .consent import evaluate_lead
+from .consent import REASON_DUPLICATE, evaluate_lead
 from .phones import normalize_phone
 
 FINAL_OUTCOMES = ("booked", "callback_requested", "not_interested", "handoff_to_owner")
@@ -52,8 +52,20 @@ class CampaignEngine:
         """
         dnc = self.store.add_dnc(
             [n for n in (normalize_phone(x) for x in do_not_call) if n])
+        # Dedupe by normalised phone: a number already in the store (any
+        # status) is never queued twice — that would double-call the lead
+        # and could double-book an appointment. Phones accepted earlier in
+        # this same batch join the seen set, so a repeated row inside one
+        # file is rejected as a duplicate too.
+        seen = {row.get("phone") for row in self.store.leads()}
+        seen.discard(None)
         accepted, rejected = [], []
         for lead in leads or []:
+            phone_norm = (normalize_phone(lead.get("phone"))
+                          if isinstance(lead, dict) else None)
+            if phone_norm is not None and phone_norm in seen:
+                rejected.append({"lead": lead, "reason": REASON_DUPLICATE})
+                continue
             ok, reason, phone = evaluate_lead(lead, dnc)
             if not ok:
                 rejected.append({"lead": lead, "reason": reason})
@@ -70,6 +82,7 @@ class CampaignEngine:
                 "outcome": None,
             }
             self.store.add_lead(row)
+            seen.add(phone)
             accepted.append(row)
         return {"accepted": accepted, "rejected": rejected}
 
