@@ -30,8 +30,17 @@ def _engine(data_dir, args=None):
 
 
 def cmd_import(args):
-    with open(args.leads) as f:
-        payload = json.load(f)
+    try:
+        with open(args.leads) as f:
+            payload = json.load(f)
+    except OSError as exc:
+        print(f"error: cannot read leads file {args.leads}: {exc.strerror or exc}",
+              file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as exc:
+        print(f"error: leads file {args.leads} is not valid JSON: {exc}",
+              file=sys.stderr)
+        return 2
     if isinstance(payload, dict):
         leads, dnc = payload.get("leads") or [], payload.get("do_not_call") or []
     else:

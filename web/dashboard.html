@@ -3,190 +3,332 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maya Outbound — Campaign Console</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Maya Outbound — Exchange Board</title>
 <style>
+  /* ============================================================
+     MAYA OUTBOUND — TELEPHONE EXCHANGE OPS BOARD
+     Night-shift call-floor board. Deep ink-navy exchange room,
+     one amber signal colour, tabular mono for every number,
+     chunky stamps for outcomes. No gradients, no templates.
+     ============================================================ */
   :root{
-    --bg:#FAFAF7; --ink:#171713; --line:#E4E2D8; --accent:#B91C1C;
-    --muted:#6E6C61; --surface:#FFFFFF;
+    --room:#0A111F;          /* exchange room, deepest ink-navy */
+    --board:#0E1728;         /* board face */
+    --panel:#111E33;         /* raised panel */
+    --rule:#26334D;          /* hairline rules on the board */
+    --rule-hard:#3A4A6B;
+    --paper:#E9E5D6;         /* warm paper white, print on navy */
+    --dim:#8B96AC;           /* faded print */
+    --faint:#5B6780;
+    --amber:#F2A007;         /* the one signal colour */
+    --amber-ink:#14100A;     /* text on amber */
+    --grotesque:"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+    --mono:"SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
+  html{background:var(--room);}
   body{
-    background:var(--bg); color:var(--ink);
-    font-family:"Instrument Sans", system-ui, sans-serif;
-    font-size:15px; line-height:1.55;
+    background:var(--room); color:var(--paper);
+    font-family:var(--grotesque);
+    font-size:15px; line-height:1.5;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:920px; margin:0 auto; padding:40px 24px 72px;}
-  .label{
-    font-size:11px; font-weight:600; letter-spacing:.14em;
-    text-transform:uppercase; color:var(--muted);
+  .wrap{max-width:1180px; margin:0 auto; padding:28px 28px 56px;}
+
+  /* ---------- Masthead: exchange nameplate ---------- */
+  header.mast{
+    display:flex; align-items:stretch; justify-content:space-between; gap:24px;
+    border:2px solid var(--paper); padding:16px 20px 14px;
+    background:var(--board);
   }
-  header.top{
-    display:flex; align-items:baseline; justify-content:space-between;
-    padding-bottom:20px; border-bottom:1px solid var(--line);
+  .mast .name h1{
+    font-size:34px; font-weight:800; letter-spacing:.02em; line-height:.95;
+    text-transform:uppercase;
   }
-  header.top h1{font-family:"Fraunces", serif; font-weight:600; font-size:26px; letter-spacing:.01em;}
-  header.top h1 .accent{color:var(--accent);}
-  .banner{
-    margin-top:24px; border:1px solid var(--line); background:var(--surface);
-    padding:12px 18px; display:flex; gap:12px; align-items:baseline;
+  .mast .name h1 .thin{font-weight:300; color:var(--dim);}
+  .mast .name .sub{
+    font-family:var(--mono); font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--amber); margin-top:8px;
   }
-  .banner .label{color:var(--accent); white-space:nowrap;}
-  .banner p{font-size:13.5px; color:var(--ink);}
-  section{margin-top:44px;}
-  .metrics{
+  .mast .plate{
+    text-align:right; font-family:var(--mono); font-size:12px; line-height:1.7;
+    color:var(--dim); letter-spacing:.08em; white-space:nowrap;
+    border-left:1px solid var(--rule); padding-left:20px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .mast .plate b{color:var(--paper); font-weight:400;}
+  .mast .plate .clock{color:var(--amber); font-size:15px;}
+
+  /* ---------- Warning tape: printed label, not a banner ad ---------- */
+  .tape{
+    margin-top:14px; background:var(--amber); color:var(--amber-ink);
+    font-family:var(--mono); font-weight:700; font-size:12.5px;
+    letter-spacing:.22em; text-transform:uppercase;
+    padding:9px 14px; text-align:center;
+    border-top:2px dashed var(--room); border-bottom:2px dashed var(--room);
+    outline:1px solid var(--amber);
+  }
+  .tape span{margin:0 14px; white-space:nowrap;}
+
+  /* ---------- Departure-board metrics strip ---------- */
+  .board-strip{
+    margin-top:14px; background:var(--board);
+    border:1px solid var(--rule);
     display:grid; grid-template-columns:repeat(4, 1fr);
-    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
   }
-  .metric{padding:22px 20px 18px; border-left:1px solid var(--line);}
-  .metric:first-child{border-left:none; padding-left:0;}
-  .metric .figure{
-    font-family:"Fraunces", serif; font-weight:500;
-    font-size:44px; line-height:1.05; margin-top:8px;
+  .cell{
+    padding:16px 20px 14px; border-left:1px solid var(--rule);
   }
-  .metric .note{font-size:12.5px; color:var(--muted); margin-top:6px;}
-  .campaign{
-    display:flex; align-items:center; justify-content:space-between; gap:32px;
-    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
-    padding:28px 0;
+  .cell:first-child{border-left:none;}
+  .cell .k{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--dim);
+    display:flex; justify-content:space-between;
   }
-  .campaign .copy{max-width:520px;}
-  .campaign .copy p{margin-top:10px; font-size:14.5px;}
-  .actions{margin-top:20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
-  button{font-family:inherit; cursor:pointer;}
-  button:disabled{cursor:default; opacity:.55;}
-  .pill-btn{
-    background:var(--surface); color:var(--ink);
-    border:1px solid var(--ink); border-radius:999px;
-    padding:10px 22px; font-size:13.5px; font-weight:600;
+  .cell .k .no{color:var(--amber);}
+  .cell .v{
+    font-family:var(--mono); font-weight:700;
+    font-size:46px; line-height:1.1; margin-top:6px;
+    font-variant-numeric:tabular-nums;
   }
-  .pill-btn:hover:not(:disabled){background:var(--ink); color:var(--bg);}
-  .status{font-size:13px; color:var(--muted); min-height:1.2em;}
-  .status.error{color:var(--accent);}
-  .run-btn{
-    flex:none; width:118px; height:118px; border-radius:50%;
-    background:var(--accent); color:#FFF; border:none;
-    font-family:"Fraunces", serif; font-size:21px; font-weight:600;
-    display:flex; align-items:center; justify-content:center; text-align:center;
+  .cell .v.flash{animation:cellflash .45s ease-out;}
+  @keyframes cellflash{0%{color:var(--amber);}100%{color:var(--paper);}}
+  .cell .n{font-family:var(--mono); font-size:11.5px; color:var(--dim); margin-top:4px; letter-spacing:.04em;}
+
+  /* ---------- Main floor: manifest + operator desk ---------- */
+  .floor{
+    margin-top:14px; display:grid; grid-template-columns:1fr 320px; gap:14px;
+    align-items:start;
   }
-  .run-btn:hover:not(:disabled){background:#991B1B;}
-  .run-btn small{
-    display:block; font-family:"Instrument Sans", sans-serif;
-    font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
-    margin-top:3px;
+  .panel{background:var(--board); border:1px solid var(--rule);}
+  .panel-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    padding:13px 18px 11px; border-bottom:2px solid var(--paper);
   }
-  table{width:100%; border-collapse:collapse; margin-top:16px;}
+  .panel-head h2{
+    font-size:15px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  }
+  .panel-head .tag{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.18em;
+    color:var(--dim); text-transform:uppercase;
+  }
+
+  /* Manifest rows — the switchboard ledger */
+  table{width:100%; border-collapse:collapse;}
   th{
-    text-align:left; font-size:11px; font-weight:600; letter-spacing:.14em;
-    text-transform:uppercase; color:var(--muted);
-    padding:10px 12px 10px 0; border-bottom:1px solid var(--line);
+    font-family:var(--mono); text-align:left; font-size:10.5px; font-weight:400;
+    letter-spacing:.2em; text-transform:uppercase; color:var(--dim);
+    padding:10px 12px; border-bottom:1px solid var(--rule);
   }
-  td{padding:13px 12px 13px 0; border-bottom:1px solid var(--line); vertical-align:top;}
-  td .phone{display:block; font-size:12.5px; color:var(--muted);}
-  .pill{
-    display:inline-block; border:1px solid var(--line); border-radius:999px;
-    padding:2px 11px; font-size:12px; font-weight:600; white-space:nowrap;
-    background:var(--surface);
+  th:first-child, td:first-child{padding-left:18px;}
+  th:last-child, td:last-child{padding-right:18px; text-align:right;}
+  td{
+    padding:11px 12px; border-bottom:1px solid var(--rule);
+    vertical-align:middle; font-size:14.5px;
   }
-  .pill.booked{border-color:var(--accent); color:var(--accent);}
+  tr.posted{animation:post .3s ease-out both;}
+  @keyframes post{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
+  td.idx{font-family:var(--mono); color:var(--dim); font-size:12px; width:44px;}
+  td .phone{
+    display:block; font-family:var(--mono); font-size:12px; color:var(--dim);
+    letter-spacing:.06em; margin-top:1px;
+  }
+  td.attempt, td.time{font-family:var(--mono); font-size:13px; color:var(--paper); font-variant-numeric:tabular-nums;}
+  td.time{color:var(--dim);}
+
+  /* Outcome stamps — chunky, inked, slightly off-square */
+  .stamp{
+    display:inline-block; font-family:var(--mono); font-weight:700;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    padding:4px 9px 3px; border:2px solid var(--dim); color:var(--dim);
+    border-radius:2px; transform:rotate(-2deg); white-space:nowrap;
+  }
+  .stamp.booked{background:var(--amber); border-color:var(--amber); color:var(--amber-ink);}
+  .stamp.no_answer{border-color:var(--paper); color:var(--paper);}
+  .stamp.slam{animation:slam .22s ease-out both;}
+  @keyframes slam{from{opacity:0; transform:rotate(-9deg) scale(1.5);} to{opacity:1; transform:rotate(-2deg) scale(1);}}
+
   .empty{
-    margin-top:16px; border:1px dashed var(--line); padding:28px 20px;
-    text-align:center; color:var(--muted); font-size:14px; background:var(--surface);
+    padding:34px 20px; text-align:center; color:var(--dim);
+    font-family:var(--mono); font-size:13px; letter-spacing:.06em;
   }
+
+  /* Held at gate — rejected leads */
   #rejected-section{display:none;}
-  .rejected-row{
-    display:flex; justify-content:space-between; gap:16px;
-    padding:11px 0; border-bottom:1px solid var(--line); font-size:14px;
+  .held-row{
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
+    padding:10px 18px; border-bottom:1px solid var(--rule); font-size:14px;
   }
-  .rejected-row .reason{color:var(--accent); font-size:13px; white-space:nowrap;}
+  .held-row .who{font-family:var(--mono); font-size:13px;}
+  .held-row .stamp{transform:rotate(1.5deg); font-size:10.5px;}
+
+  /* ---------- Operator desk (right rail) ---------- */
+  .desk{padding:18px;}
+  .desk p.lede{font-size:13.5px; color:var(--paper); line-height:1.55;}
+  button{font-family:inherit; cursor:pointer;}
+  button:disabled{cursor:default; opacity:.5;}
+  .key-btn{
+    display:block; width:100%; min-height:52px; margin-top:14px;
+    background:transparent; color:var(--paper);
+    border:2px solid var(--paper); border-radius:2px;
+    font-family:var(--mono); font-size:13px; font-weight:700;
+    letter-spacing:.18em; text-transform:uppercase; padding:14px 16px;
+  }
+  .key-btn:hover:not(:disabled){background:var(--paper); color:var(--room);}
+  .key-btn:active:not(:disabled){transform:scale(.97);}
+  .run-key{
+    min-height:68px; background:var(--amber); border-color:var(--amber);
+    color:var(--amber-ink); font-family:var(--grotesque);
+    font-size:19px; font-weight:800; letter-spacing:.1em;
+  }
+  .run-key:hover:not(:disabled){background:var(--amber); color:var(--amber-ink); filter:brightness(1.1);}
+  .run-key small{
+    display:block; font-family:var(--mono); font-weight:400;
+    font-size:10px; letter-spacing:.22em; margin-top:3px;
+  }
+  .status{
+    font-family:var(--mono); font-size:12px; color:var(--dim);
+    min-height:1.3em; margin-top:10px; letter-spacing:.03em;
+  }
+  .status.error{color:var(--amber);}
+
+  .orders{margin-top:14px;}
+  .orders ul{list-style:none;}
+  .orders li{
+    display:flex; gap:12px; padding:10px 18px;
+    border-bottom:1px solid var(--rule); font-size:13px; align-items:baseline;
+  }
+  .orders li:last-child{border-bottom:none;}
+  .orders .no{
+    font-family:var(--mono); color:var(--amber); font-size:12px; flex:none;
+  }
+  .orders li b{font-weight:700;}
+
   footer{
-    margin-top:56px; padding-top:18px; border-top:1px solid var(--line);
-    font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    margin-top:14px; border:1px solid var(--rule); background:var(--board);
+    padding:12px 18px; font-family:var(--mono); font-size:11px; color:var(--dim);
+    letter-spacing:.05em; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
   }
-  @media (max-width:680px){
-    .metrics{grid-template-columns:repeat(2, 1fr);}
-    .metric{padding-left:0;}
-    .metric:nth-child(3){border-left:none;}
-    .campaign{flex-direction:column; align-items:flex-start;}
+
+  @media (max-width:860px){
+    .floor{grid-template-columns:1fr;}
+    .board-strip{grid-template-columns:repeat(2, 1fr);}
+    .cell:nth-child(3){border-left:none;}
+    .cell{border-top:1px solid var(--rule);}
+    .cell:nth-child(-n+2){border-top:none;}
+    .mast{flex-direction:column;}
+    .mast .plate{border-left:none; padding-left:0; text-align:left;}
+    .tape span{margin:0 6px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .stamp.slam, tr.posted, .cell .v.flash{animation:none;}
+    .key-btn:active:not(:disabled){transform:none;}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="top">
-    <h1>Maya <span class="accent">Outbound</span></h1>
-    <span class="label">Campaign console</span>
+  <header class="mast">
+    <div class="name">
+      <h1>Maya <span class="thin">Outbound</span></h1>
+      <div class="sub">Telephone Exchange &middot; Outbound Floor &middot; Board No. 04</div>
+    </div>
+    <div class="plate">
+      <div>BOARD TIME <b class="clock" id="clock">--:--:--</b> UTC</div>
+      <div>OPERATOR <b>MAYA</b> &middot; SHIFT <b>NIGHT</b></div>
+      <div>LINES <b id="plate-lines">—</b></div>
+    </div>
   </header>
 
-  <div class="banner" role="note">
-    <span class="label">Simulation only</span>
-    <p>No real calls are placed. Every number on this page comes from the simulated call driver and fictional sample leads.</p>
+  <div class="tape" role="note" aria-label="Simulation only warning">
+    <span>Simulation only</span>&middot;<span>No live calls are placed</span>&middot;<span>Sample leads only</span>
   </div>
 
-  <section aria-label="Campaign metrics">
-    <div class="metrics">
-      <div class="metric">
-        <div class="label">Attempts</div>
-        <div class="figure" id="m-attempts">–</div>
-        <div class="note" id="m-leads">No leads imported yet</div>
-      </div>
-      <div class="metric">
-        <div class="label">Contacts</div>
-        <div class="figure" id="m-contacts">–</div>
-        <div class="note">Calls answered</div>
-      </div>
-      <div class="metric">
-        <div class="label">Contact rate</div>
-        <div class="figure" id="m-rate">–</div>
-        <div class="note">Contacts / attempts</div>
-      </div>
-      <div class="metric">
-        <div class="label">Booked</div>
-        <div class="figure" id="m-booked">–</div>
-        <div class="note" id="m-appointments">Appointments written</div>
-      </div>
+  <section class="board-strip" aria-label="Campaign metrics">
+    <div class="cell">
+      <div class="k"><span>Attempts</span><span class="no">01</span></div>
+      <div class="v" id="m-attempts">–</div>
+      <div class="n" id="m-leads">No leads on the board</div>
+    </div>
+    <div class="cell">
+      <div class="k"><span>Contacts</span><span class="no">02</span></div>
+      <div class="v" id="m-contacts">–</div>
+      <div class="n">Calls answered</div>
+    </div>
+    <div class="cell">
+      <div class="k"><span>Contact rate</span><span class="no">03</span></div>
+      <div class="v" id="m-rate">–</div>
+      <div class="n">Contacts / attempts</div>
+    </div>
+    <div class="cell">
+      <div class="k"><span>Booked</span><span class="no">04</span></div>
+      <div class="v" id="m-booked">–</div>
+      <div class="n" id="m-appointments">Appointments written</div>
     </div>
   </section>
 
-  <section aria-label="Run a campaign">
-    <div class="campaign">
-      <div class="copy">
-        <div class="label">Campaign</div>
-        <p>Import leads first — only leads with consent on record and a valid phone number enter the queue. Running the campaign works through the queue, at most two attempts per lead, retrying only after a no-answer.</p>
-        <div class="actions">
-          <button class="pill-btn" id="import-btn" type="button">Import sample leads</button>
-          <span class="status" id="import-status" aria-live="polite"></span>
+  <div class="floor">
+
+    <div>
+      <section class="panel" aria-label="Calls manifest">
+        <div class="panel-head">
+          <h2>Switchboard Manifest</h2>
+          <span class="tag">Every call, posted in order</span>
         </div>
-      </div>
-      <button class="run-btn" id="run-btn" type="button">
-        <span>Run<small>Campaign</small></span>
-      </button>
+        <div class="empty" id="calls-empty">THE BOARD IS CLEAR. IMPORT THE SAMPLE LEADS, THEN THROW THE RUN KEY.</div>
+        <table id="calls-table" hidden>
+          <thead>
+            <tr><th>No.</th><th>Lead</th><th>Try</th><th>Outcome</th><th>Posted (UTC)</th></tr>
+          </thead>
+          <tbody id="calls-body"></tbody>
+        </table>
+      </section>
+
+      <section class="panel" id="rejected-section" aria-label="Rejected leads" style="margin-top:14px;">
+        <div class="panel-head">
+          <h2>Held at the Gate</h2>
+          <span class="tag">Never queued &middot; never called</span>
+        </div>
+        <div id="rejected-list"></div>
+      </section>
     </div>
-    <p class="status" id="run-status" aria-live="polite" style="margin-top:14px;"></p>
-  </section>
 
-  <section id="rejected-section" aria-label="Rejected leads">
-    <div class="label">Rejected at import — never queued, never called</div>
-    <div id="rejected-list"></div>
-  </section>
+    <div>
+      <section class="panel" aria-label="Operator desk">
+        <div class="panel-head">
+          <h2>Operator Desk</h2>
+          <span class="tag">Keys</span>
+        </div>
+        <div class="desk">
+          <p class="lede">Work the board in order: load the sample leads onto the manifest, then throw the run key. The gate checks every lead before it reaches a line.</p>
+          <button class="key-btn" id="import-btn" type="button">Load sample leads</button>
+          <p class="status" id="import-status" aria-live="polite"></p>
+          <button class="key-btn run-key" id="run-btn" type="button">
+            Run campaign<small>Works the whole queue</small>
+          </button>
+          <p class="status" id="run-status" aria-live="polite"></p>
+        </div>
+      </section>
 
-  <section aria-label="Calls">
-    <div class="label">Calls</div>
-    <div class="empty" id="calls-empty">No calls yet. Import the sample leads, then run the campaign.</div>
-    <table id="calls-table" hidden>
-      <thead>
-        <tr><th>Lead</th><th>Attempt</th><th>Outcome</th><th>Time (UTC)</th></tr>
-      </thead>
-      <tbody id="calls-body"></tbody>
-    </table>
-  </section>
+      <section class="panel orders" aria-label="Standing orders">
+        <div class="panel-head">
+          <h2>Standing Orders</h2>
+          <span class="tag">Engine rules</span>
+        </div>
+        <ul>
+          <li><span class="no">01</span><span><b>Consent gate.</b> No consent on record, no place in the queue.</span></li>
+          <li><span class="no">02</span><span><b>Two tries, maximum.</b> A second attempt follows a no-answer only.</span></li>
+          <li><span class="no">03</span><span><b>DNC is final.</b> A number on the do-not-call list never reaches a line.</span></li>
+          <li><span class="no">04</span><span><b>Booked is stamped.</b> A booking is written to the appointments file at once.</span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
 
   <footer>
-    <span>Maya Outbound — simulation build. Consent gate and retry policy enforced by the engine, not by this page.</span>
+    <span>MAYA OUTBOUND — SIMULATION BUILD. THE GATE AND RETRY POLICY LIVE IN THE ENGINE, NOT ON THIS BOARD.</span>
     <span id="foot-health"></span>
   </footer>
 
@@ -214,12 +356,25 @@ var REASON_TEXT = {
   "do_not_call": "On the do-not-call list",
   "duplicate": "Already imported"
 };
+var REASON_STAMP = {
+  "missing_consent": "No consent",
+  "invalid_phone": "Bad number",
+  "do_not_call": "DNC",
+  "duplicate": "Duplicate"
+};
 var OUTCOME_TEXT = {
   "booked": "Booked",
   "not_interested": "Not interested",
   "no_answer": "No answer",
   "callback_requested": "Callback requested",
   "handoff_to_owner": "Handed to owner"
+};
+var OUTCOME_STAMP = {
+  "booked": "Booked",
+  "not_interested": "Not interested",
+  "no_answer": "No answer",
+  "callback_requested": "Callback",
+  "handoff_to_owner": "Handoff"
 };
 
 function el(id){ return document.getElementById(id); }
@@ -236,41 +391,64 @@ async function getJSON(url){
   return r.json();
 }
 
-function renderMetrics(m){
-  el("m-attempts").textContent = m.attempts;
-  el("m-contacts").textContent = m.contacts;
-  el("m-rate").textContent = m.attempts ? Math.round(m.contact_rate * 1000) / 10 + "%" : "–";
-  el("m-booked").textContent = m.booked;
-  el("m-leads").textContent = m.leads_total
-    ? m.leads_total + " leads · " + m.leads_queued + " queued · " + m.leads_completed + " completed"
-    : "No leads imported yet";
-  el("m-appointments").textContent = m.appointments + " appointment" + (m.appointments === 1 ? "" : "s") + " written";
+function setFigure(id, value){
+  var node = el(id);
+  var next = String(value);
+  if (node.textContent !== next && node.textContent !== "–"){
+    node.classList.remove("flash");
+    void node.offsetWidth; /* restart the flash */
+    node.classList.add("flash");
+  }
+  node.textContent = next;
 }
 
-function renderCalls(calls){
+function renderMetrics(m){
+  setFigure("m-attempts", m.attempts);
+  setFigure("m-contacts", m.contacts);
+  setFigure("m-rate", m.attempts ? Math.round(m.contact_rate * 1000) / 10 + "%" : "–");
+  setFigure("m-booked", m.booked);
+  el("m-leads").textContent = m.leads_total
+    ? m.leads_total + " leads · " + m.leads_queued + " queued · " + m.leads_completed + " completed"
+    : "No leads on the board";
+  el("m-appointments").textContent = m.appointments + " appointment" + (m.appointments === 1 ? "" : "s") + " written";
+  el("plate-lines").textContent = m.leads_queued + " QUEUED / " + m.leads_total + " ON BOARD";
+}
+
+function renderCalls(calls, animateStamps){
   var empty = el("calls-empty"), table = el("calls-table"), body = el("calls-body");
   body.textContent = "";
   if (!calls.length){
     empty.hidden = false; table.hidden = true; return;
   }
   empty.hidden = true; table.hidden = false;
-  calls.slice().reverse().forEach(function(c){
+  var ordered = calls.slice().reverse();
+  ordered.forEach(function(c, i){
     var tr = document.createElement("tr");
+    tr.className = "posted";
+    tr.style.animationDelay = (i * 45) + "ms";
+    var tdIdx = document.createElement("td");
+    tdIdx.className = "idx";
+    var n = ordered.length - i;
+    tdIdx.textContent = (n < 10 ? "00" : n < 100 ? "0" : "") + n;
     var tdLead = document.createElement("td");
     tdLead.textContent = c.name || "—";
     var ph = document.createElement("span");
     ph.className = "phone"; ph.textContent = c.phone || "";
     tdLead.appendChild(ph);
     var tdAttempt = document.createElement("td");
+    tdAttempt.className = "attempt";
     tdAttempt.textContent = c.attempt;
     var tdOutcome = document.createElement("td");
-    var pill = document.createElement("span");
-    pill.className = "pill" + (c.outcome === "booked" ? " booked" : "");
-    pill.textContent = OUTCOME_TEXT[c.outcome] || c.outcome;
-    tdOutcome.appendChild(pill);
+    var stamp = document.createElement("span");
+    stamp.className = "stamp " + (c.outcome || "") + (animateStamps ? " slam" : "");
+    stamp.style.animationDelay = (i * 70) + "ms";
+    stamp.textContent = OUTCOME_STAMP[c.outcome] || OUTCOME_TEXT[c.outcome] || c.outcome;
+    stamp.title = OUTCOME_TEXT[c.outcome] || c.outcome;
+    tdOutcome.appendChild(stamp);
     var tdTime = document.createElement("td");
-    tdTime.textContent = c.ts ? c.ts.slice(0, 16).replace("T", " ") : "";
-    tr.appendChild(tdLead); tr.appendChild(tdAttempt);
+    tdTime.className = "time";
+    tdTime.textContent = c.ts ? c.ts.slice(11, 16) : "";
+    tr.appendChild(tdIdx); tr.appendChild(tdLead); tr.appendChild(tdAttempt);
     tr.appendChild(tdOutcome); tr.appendChild(tdTime);
     body.appendChild(tr);
   });
@@ -283,33 +461,35 @@ function renderRejected(rejected){
   section.style.display = "block";
   rejected.forEach(function(r){
     var row = document.createElement("div");
-    row.className = "rejected-row";
-    var name = document.createElement("span");
+    row.className = "held-row";
+    var who = document.createElement("span");
+    who.className = "who";
     var lead = r.lead || {};
-    name.textContent = (lead.name || "Unnamed lead") + (lead.phone ? " · " + lead.phone : "");
-    var reason = document.createElement("span");
-    reason.className = "reason";
-    reason.textContent = REASON_TEXT[r.reason] || r.reason;
-    row.appendChild(name); row.appendChild(reason);
+    who.textContent = (lead.name || "Unnamed lead") + (lead.phone ? "  ·  " + lead.phone : "");
+    var stamp = document.createElement("span");
+    stamp.className = "stamp";
+    stamp.textContent = REASON_STAMP[r.reason] || r.reason;
+    stamp.title = REASON_TEXT[r.reason] || r.reason;
+    row.appendChild(who); row.appendChild(stamp);
     list.appendChild(row);
   });
 }
 
-async function refresh(){
+async function refresh(animateStamps){
   try {
     var m = await getJSON("/api/metrics");
     renderMetrics(m);
     var c = await getJSON("/api/calls");
-    renderCalls(c.calls || []);
+    renderCalls(c.calls || [], !!animateStamps);
   } catch (e) {
-    setStatus("run-status", "Could not reach the API (" + e.message + "). Is the server running?", true);
+    setStatus("run-status", "Could not reach the exchange (" + e.message + "). Is the server running?", true);
   }
 }
 
 el("import-btn").addEventListener("click", async function(){
   var btn = el("import-btn");
   btn.disabled = true;
-  setStatus("import-status", "Importing…");
+  setStatus("import-status", "Loading leads onto the board…");
   try {
     var r = await fetch("/api/leads", {
       method: "POST",
@@ -319,9 +499,9 @@ el("import-btn").addEventListener("click", async function(){
     var data = await r.json();
     if (!r.ok || !data.ok) throw new Error((data.error && data.error.message) || ("HTTP " + r.status));
     setStatus("import-status",
-      data.accepted_count + " accepted, " + data.rejected_count + " rejected.");
+      data.accepted_count + " accepted, " + data.rejected_count + " held at the gate.");
     renderRejected(data.rejected);
-    await refresh();
+    await refresh(false);
   } catch (e) {
     setStatus("import-status", "Import failed: " + e.message, true);
   } finally {
@@ -332,7 +512,7 @@ el("import-btn").addEventListener("click", async function(){
 el("run-btn").addEventListener("click", async function(){
   var btn = el("run-btn");
   btn.disabled = true;
-  setStatus("run-status", "Running the simulated campaign…");
+  setStatus("run-status", "Working the queue…");
   try {
     var r = await fetch("/api/campaigns/run", {
       method: "POST",
@@ -344,7 +524,7 @@ el("run-btn").addEventListener("click", async function(){
     var m = data.metrics;
     setStatus("run-status",
       "Run complete — " + m.attempts + " attempts, " + m.contacts + " contacts, " + m.booked + " booked.");
-    await refresh();
+    await refresh(true);
   } catch (e) {
     setStatus("run-status", "Run failed: " + e.message, true);
   } finally {
@@ -353,10 +533,20 @@ el("run-btn").addEventListener("click", async function(){
 });
 
 getJSON("/api/health").then(function(h){
-  el("foot-health").textContent = h.business ? "Business config: " + h.business : "";
+  el("foot-health").textContent =
+    (h.business ? "BOARD CONFIGURED FOR: " + String(h.business).toUpperCase() : "") +
+    " · TELEPHONY: NONE (SIMULATION)";
 }).catch(function(){ /* footer note is optional */ });
 
-refresh();
+function tickClock(){
+  var d = new Date();
+  function p(x){ return (x < 10 ? "0" : "") + x; }
+  el("clock").textContent = p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds());
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+refresh(false);
 </script>
 </body>
 </html>

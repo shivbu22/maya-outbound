@@ -43,7 +43,7 @@ normalisation rule. One business config and one appointment inbox serve both.
 python3 -m venv venv && venv/bin/pip install -r requirements.txt -r requirements-dev.txt
 
 venv/bin/python cli.py demo          # end-to-end demo with the 5 sample leads
-venv/bin/python -m pytest tests/ -q  # 41 tests, fully offline
+venv/bin/python -m pytest tests/ -q  # 45 tests, fully offline
 
 venv/bin/python server.py            # API on http://127.0.0.1:8766
 ```
