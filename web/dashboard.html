@@ -20,12 +20,16 @@
     --paper:#E9E5D6;         /* warm paper white, print on navy */
     --dim:#8B96AC;           /* faded print */
     --faint:#5B6780;
+    --phone:#A3AEC2;         /* ledger secondary print — AA on board face */
+    --stamp-ink:#B4BDD0;     /* unfilled stamp ink — AA on board face */
     --amber:#F2A007;         /* the one signal colour */
     --amber-ink:#14100A;     /* text on amber */
     --grotesque:"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
     --mono:"SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
+  ::selection{background:var(--amber); color:var(--amber-ink);}
+  :focus-visible{outline:2px solid var(--amber); outline-offset:3px;}
   html{background:var(--room);}
   body{
     background:var(--room); color:var(--paper);
@@ -42,7 +46,7 @@
     background:var(--board);
   }
   .mast .name h1{
-    font-size:34px; font-weight:800; letter-spacing:.02em; line-height:.95;
+    font-size:38px; font-weight:800; letter-spacing:.02em; line-height:.95;
     text-transform:uppercase;
   }
   .mast .name h1 .thin{font-weight:300; color:var(--dim);}
@@ -53,6 +57,7 @@
   .mast .plate{
     text-align:right; font-family:var(--mono); font-size:12px; line-height:1.7;
     color:var(--dim); letter-spacing:.08em; white-space:nowrap;
+    font-variant-numeric:tabular-nums;
     border-left:1px solid var(--rule); padding-left:20px;
     display:flex; flex-direction:column; justify-content:center;
   }
@@ -88,11 +93,12 @@
   .cell .k .no{color:var(--amber);}
   .cell .v{
     font-family:var(--mono); font-weight:700;
-    font-size:46px; line-height:1.1; margin-top:6px;
+    font-size:46px; line-height:1.05; margin-top:8px; letter-spacing:-.01em;
     font-variant-numeric:tabular-nums;
   }
-  .cell .v.flash{animation:cellflash .45s ease-out;}
-  @keyframes cellflash{0%{color:var(--amber);}100%{color:var(--paper);}}
+  .cell.booked .v{color:var(--amber);}
+  .cell .v.flash{animation:cellflash .6s ease-out;}
+  @keyframes cellflash{0%{opacity:.25;}100%{opacity:1;}}
   .cell .n{font-family:var(--mono); font-size:11.5px; color:var(--dim); margin-top:4px; letter-spacing:.04em;}
 
   /* ---------- Main floor: manifest + operator desk ---------- */
@@ -123,15 +129,19 @@
   th:first-child, td:first-child{padding-left:18px;}
   th:last-child, td:last-child{padding-right:18px; text-align:right;}
   td{
-    padding:11px 12px; border-bottom:1px solid var(--rule);
+    padding:13px 12px; border-bottom:1px solid var(--rule);
     vertical-align:middle; font-size:14.5px;
   }
+  tbody tr{transition:background .15s ease-out;}
+  tbody tr:hover{background:var(--panel);}
+  td.lead{font-weight:600; letter-spacing:.01em;}
   tr.posted{animation:post .3s ease-out both;}
   @keyframes post{from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;}}
   td.idx{font-family:var(--mono); color:var(--dim); font-size:12px; width:44px;}
   td .phone{
-    display:block; font-family:var(--mono); font-size:12px; color:var(--dim);
-    letter-spacing:.06em; margin-top:1px;
+    display:block; font-family:var(--mono); font-size:12.5px; font-weight:400;
+    color:var(--phone); letter-spacing:.07em; margin-top:2px;
+    font-variant-numeric:tabular-nums;
   }
   td.attempt, td.time{font-family:var(--mono); font-size:13px; color:var(--paper); font-variant-numeric:tabular-nums;}
   td.time{color:var(--dim);}
@@ -139,8 +149,8 @@
   /* Outcome stamps — chunky, inked, slightly off-square */
   .stamp{
     display:inline-block; font-family:var(--mono); font-weight:700;
-    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
-    padding:4px 9px 3px; border:2px solid var(--dim); color:var(--dim);
+    font-size:11.5px; letter-spacing:.14em; text-transform:uppercase;
+    padding:5px 10px 4px; border:2px solid var(--stamp-ink); color:var(--stamp-ink);
     border-radius:2px; transform:rotate(-2deg); white-space:nowrap;
   }
   .stamp.booked{background:var(--amber); border-color:var(--amber); color:var(--amber-ink);}
@@ -148,10 +158,20 @@
   .stamp.slam{animation:slam .22s ease-out both;}
   @keyframes slam{from{opacity:0; transform:rotate(-9deg) scale(1.5);} to{opacity:1; transform:rotate(-2deg) scale(1);}}
 
-  .empty{
-    padding:34px 20px; text-align:center; color:var(--dim);
-    font-family:var(--mono); font-size:13px; letter-spacing:.06em;
+  .empty{padding:40px 20px 36px; text-align:center;}
+  .empty .clear-stamp{
+    display:inline-block; font-family:var(--mono); font-weight:700;
+    font-size:13px; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--dim); border:2px solid var(--rule-hard);
+    padding:9px 18px 8px 20px; border-radius:2px; transform:rotate(-2deg);
   }
+  .empty .empty-line{margin-top:18px; font-size:14.5px; color:var(--paper);}
+  .empty .empty-steps{
+    margin-top:9px; font-family:var(--mono); font-size:11.5px;
+    color:var(--dim); letter-spacing:.1em; line-height:2;
+    text-transform:uppercase;
+  }
+  .empty .empty-steps b{color:var(--amber); font-weight:400;}
 
   /* Held at gate — rejected leads */
   #rejected-section{display:none;}
@@ -190,14 +210,17 @@
     font-family:var(--mono); font-size:12px; color:var(--dim);
     min-height:1.3em; margin-top:10px; letter-spacing:.03em;
   }
+  #import-status{min-height:2.6em;} /* reserve two lines — the run key never jumps */
   .status.error{color:var(--amber);}
 
   .orders{margin-top:14px;}
   .orders ul{list-style:none;}
   .orders li{
     display:flex; gap:12px; padding:10px 18px;
-    border-bottom:1px solid var(--rule); font-size:13px; align-items:baseline;
+    border-bottom:1px solid var(--rule); font-size:12.5px; align-items:baseline;
+    color:var(--dim); line-height:1.55;
   }
+  .orders li b{color:var(--paper);}
   .orders li:last-child{border-bottom:none;}
   .orders .no{
     font-family:var(--mono); color:var(--amber); font-size:12px; flex:none;
@@ -219,6 +242,37 @@
     .mast{flex-direction:column;}
     .mast .plate{border-left:none; padding-left:0; text-align:left;}
     .tape span{margin:0 6px;}
+  }
+  @media (max-width:640px){
+    .wrap{padding:16px 14px 40px;}
+    .mast{padding:14px 16px 12px;}
+    .mast .name h1{font-size:30px;}
+    .mast .name .sub{letter-spacing:.12em; line-height:1.8;}
+    /* Warning tape wraps as a label, never overflows the room */
+    .tape{
+      font-size:11px; letter-spacing:.13em; line-height:2.1;
+      padding:7px 10px;
+    }
+    .tape span{margin:0 5px; white-space:normal;}
+    .cell{padding:13px 14px 11px;}
+    .cell .v{font-size:34px;}
+    .cell .n{line-height:1.5;}
+    .panel-head{flex-wrap:wrap; gap:2px 12px; padding:12px 14px 10px;}
+    .panel-head .tag{letter-spacing:.1em;}
+    /* Manifest fits the room: tighter ledger, smaller stamps, no sideways scroll */
+    th, td{padding:11px 7px; font-size:13.5px;}
+    th{font-size:9.5px; letter-spacing:.12em;}
+    th:first-child, td:first-child{padding-left:14px;}
+    th:last-child, td:last-child{padding-right:14px;}
+    td.idx{width:30px; font-size:11px;}
+    td .phone{font-size:11.5px;}
+    td.attempt, td.time{font-size:12px;}
+    .stamp{font-size:10px; letter-spacing:.08em; padding:4px 6px 3px;}
+    .held-row{padding:10px 14px;}
+    .held-row .who{font-size:12px;}
+    .desk{padding:14px;}
+    .orders li{padding:10px 14px;}
+    footer{padding:11px 14px;}
   }
   @media (prefers-reduced-motion: reduce){
     .stamp.slam, tr.posted, .cell .v.flash{animation:none;}
@@ -261,7 +315,7 @@
       <div class="v" id="m-rate">–</div>
       <div class="n">Contacts / attempts</div>
     </div>
-    <div class="cell">
+    <div class="cell booked">
       <div class="k"><span>Booked</span><span class="no">04</span></div>
       <div class="v" id="m-booked">–</div>
       <div class="n" id="m-appointments">Appointments written</div>
@@ -276,7 +330,11 @@
           <h2>Switchboard Manifest</h2>
           <span class="tag">Every call, posted in order</span>
         </div>
-        <div class="empty" id="calls-empty">THE BOARD IS CLEAR. IMPORT THE SAMPLE LEADS, THEN THROW THE RUN KEY.</div>
+        <div class="empty" id="calls-empty">
+          <span class="clear-stamp">Board clear</span>
+          <p class="empty-line">No calls posted yet this shift.</p>
+          <p class="empty-steps"><b>01</b> Load the sample leads at the desk<br><b>02</b> Throw the run key</p>
+        </div>
         <table id="calls-table" hidden>
           <thead>
             <tr><th>No.</th><th>Lead</th><th>Try</th><th>Outcome</th><th>Posted (UTC)</th></tr>
@@ -394,7 +452,7 @@ async function getJSON(url){
 function setFigure(id, value){
   var node = el(id);
   var next = String(value);
-  if (node.textContent !== next && node.textContent !== "–"){
+  if (node.textContent !== next){
     node.classList.remove("flash");
     void node.offsetWidth; /* restart the flash */
     node.classList.add("flash");
@@ -431,6 +489,7 @@ function renderCalls(calls, animateStamps){
     var n = ordered.length - i;
     tdIdx.textContent = (n < 10 ? "00" : n < 100 ? "0" : "") + n;
     var tdLead = document.createElement("td");
+    tdLead.className = "lead";
     tdLead.textContent = c.name || "—";
     var ph = document.createElement("span");
     ph.className = "phone"; ph.textContent = c.phone || "";
@@ -488,7 +547,7 @@ async function refresh(animateStamps){
 
 el("import-btn").addEventListener("click", async function(){
   var btn = el("import-btn");
-  btn.disabled = true;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true");
   setStatus("import-status", "Loading leads onto the board…");
   try {
     var r = await fetch("/api/leads", {
@@ -505,13 +564,13 @@ el("import-btn").addEventListener("click", async function(){
   } catch (e) {
     setStatus("import-status", "Import failed: " + e.message, true);
   } finally {
-    btn.disabled = false;
+    btn.disabled = false; btn.removeAttribute("aria-busy");
   }
 });
 
 el("run-btn").addEventListener("click", async function(){
   var btn = el("run-btn");
-  btn.disabled = true;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true");
   setStatus("run-status", "Working the queue…");
   try {
     var r = await fetch("/api/campaigns/run", {
@@ -528,7 +587,7 @@ el("run-btn").addEventListener("click", async function(){
   } catch (e) {
     setStatus("run-status", "Run failed: " + e.message, true);
   } finally {
-    btn.disabled = false;
+    btn.disabled = false; btn.removeAttribute("aria-busy");
   }
 });
 
